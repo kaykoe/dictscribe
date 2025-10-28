@@ -7,24 +7,22 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -65,22 +63,6 @@ fun MainScreen() {
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    DictscribeTheme {
-        Greeting("Android")
-    }
-}
-
 enum class RecordingState {
     IDLE, RECORDING, PAUSED
 }
@@ -89,87 +71,92 @@ enum class RecordingState {
 fun RecordButton() {
     var recordingState by remember { mutableStateOf(RecordingState.IDLE) }
 
+    val buttonHeight = 72.dp
+    val buttonWidth = 200.dp
+    val iconSize = 36.dp
+
     Crossfade(
         targetState = recordingState,
         animationSpec = tween(durationMillis = 300),
         label = "Button state transition"
     ) { state ->
-        when (state) {
-            RecordingState.IDLE -> {
-                Row(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .height(IntrinsicSize.Min)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .clip(CircleShape)
-                ) {
-                    TextButton(
-                        onClick = { recordingState = RecordingState.RECORDING },
-                        modifier = Modifier.padding(horizontal = 24.dp)
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .height(buttonHeight)
+                .width(buttonWidth)
+                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                .clip(CircleShape),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when (state) {
+                RecordingState.IDLE -> {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Record")
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Record")
+                        TextButton(onClick = { recordingState = RecordingState.RECORDING }) {
+                            Icon(
+                                Icons.Filled.PlayArrow,
+                                contentDescription = "Record",
+                                modifier = Modifier.size(iconSize)
+                            )
+                        }
                     }
                 }
-            }
-            RecordingState.RECORDING -> {
-                Row(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .height(IntrinsicSize.Min)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .clip(CircleShape)
-                ) {
-                    TextButton(
-                        onClick = { recordingState = RecordingState.PAUSED },
-                        modifier = Modifier.weight(1f)
+                RecordingState.RECORDING -> {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Pause, contentDescription = "Pause")
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Pause")
-                    }
-                    VerticalDivider(
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                    TextButton(
-                        onClick = { recordingState = RecordingState.IDLE },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Filled.Stop, contentDescription = "Stop")
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Stop")
+                        TextButton(onClick = { recordingState = RecordingState.PAUSED }) {
+                            Icon(
+                                Icons.Filled.Pause,
+                                contentDescription = "Pause",
+                                modifier = Modifier.size(iconSize)
+                            )
+                        }
+                        VerticalDivider(
+                            modifier = Modifier.height(buttonHeight * 0.6f),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        TextButton(onClick = { recordingState = RecordingState.IDLE }) {
+                            Icon(
+                                Icons.Filled.Stop,
+                                contentDescription = "Stop",
+                                modifier = Modifier.size(iconSize)
+                            )
+                        }
                     }
                 }
-            }
-            RecordingState.PAUSED -> {
-                Row(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .height(IntrinsicSize.Min)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .clip(CircleShape)
-                ) {
-                    TextButton(
-                        onClick = { recordingState = RecordingState.RECORDING },
-                        modifier = Modifier.weight(1f)
+                RecordingState.PAUSED -> {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = "Resume")
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Resume")
-                    }
-                    VerticalDivider(
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                    TextButton(
-                        onClick = { recordingState = RecordingState.IDLE },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Filled.Stop, contentDescription = "Stop")
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Stop")
+                        TextButton(onClick = { recordingState = RecordingState.RECORDING }) {
+                            Icon(
+                                Icons.Filled.PlayArrow,
+                                contentDescription = "Resume",
+                                modifier = Modifier.size(iconSize)
+                            )
+                        }
+                        VerticalDivider(
+                            modifier = Modifier.height(buttonHeight * 0.6f),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        TextButton(onClick = { recordingState = RecordingState.IDLE }) {
+                            Icon(
+                                Icons.Filled.Stop,
+                                contentDescription = "Stop",
+                                modifier = Modifier.size(iconSize)
+                            )
+                        }
                     }
                 }
             }
