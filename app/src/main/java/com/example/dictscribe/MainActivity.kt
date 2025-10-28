@@ -7,7 +7,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -22,8 +21,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -88,7 +85,6 @@ enum class RecordingState {
     IDLE, RECORDING, PAUSED
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecordButton() {
     var recordingState by remember { mutableStateOf(RecordingState.IDLE) }
@@ -100,13 +96,21 @@ fun RecordButton() {
     ) { state ->
         when (state) {
             RecordingState.IDLE -> {
-                ExtendedFloatingActionButton(
-                    onClick = { recordingState = RecordingState.RECORDING },
-                    modifier = Modifier.padding(16.dp)
+                Row(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .height(IntrinsicSize.Min)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        .clip(CircleShape)
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = "Record")
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text("Record")
+                    TextButton(
+                        onClick = { recordingState = RecordingState.RECORDING },
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = "Record")
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        Text("Record")
+                    }
                 }
             }
             RecordingState.RECORDING -> {
